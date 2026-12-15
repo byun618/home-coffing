@@ -105,7 +105,7 @@ grok(`grok-search` 스킬) — Expo·MikroORM·NestJS 등 버전 민감 동작�
 | CLAUDE.md 「하네스」 표·트리거·워크트리 | `.claude/README.md` 에 이미 동일 내용 — 워크트리·브랜치는 고정 브랜치 규약으로 대체 | 버림-중복(.claude/README.md 「스킬 8종」) |
 | CLAUDE.md 「변경 이력」 표 | `.claude/README.md` 끝 「변경 이력」 절로 원문 이관 + 이번 적용 한 줄 | 옮김 |
 | `.claude/skills/*` 8종 | `.agents/skills/*` (git mv) → `.claude/skills` 심링크 | 옮김 |
-| ↳ issue-bootstrap · feature-delivery | task-start · task-coordinate 가 대체 | description·본문에 「대체됨」 표시, 삭제는 사용자 확인 대기 |
+| ↳ issue-bootstrap · feature-delivery | task-start · task-coordinate 가 대체 | 삭제 (2026-12, HC-6) |
 | ↳ issue-design · entity-module · app-screen · dto-sync · boundary-qa · code-health | 프로젝트 특화 | 그대로 |
 | `.claude/agents/*` 5종 | — | 그대로 (PADDOCK_SKIP) |
 | `.claude/README.md`·`settings.local.json`·`spec/CLAUDE.md` | — | 그대로 (위 이관분만 추가) |

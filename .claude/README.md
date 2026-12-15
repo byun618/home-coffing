@@ -1,6 +1,6 @@
 # home-coffing 하네스
 
-home-coffing 코드 레포의 Claude Code 자동화 구성. 5 agents + 8 skills로 일감(LIFE-N) 단위 디자인→dev→qa 사이클을 오케스트레이션.
+home-coffing 코드 레포의 Claude Code 자동화 구성. 5 agents + 6 skills로 일감(LIFE-N) 단위 디자인→dev→qa 사이클을 오케스트레이션.
 
 상위 컨텍스트(3-축 운영 모델, 워크플로우 다이어그램)는 [`../README.md`](../README.md)의 "하네스" 섹션 참고. 본 문서는 **에이전트 협업 구조 + 트리거 치트시트 + 흔한 함정 + 갱신 절차**.
 
@@ -16,7 +16,7 @@ home-coffing 코드 레포의 Claude Code 자동화 구성. 5 agents + 8 skills�
 | `app-builder` | Expo 화면·hook·이벤트 발화. design-system.md 톤 앵커 | plan의 `### app` + `### events` | apps/app/** + `app-changes.md` |
 | `qa` | API↔App 경계면 교차 비교 + 이벤트 매핑 + 권한 분기 + design.pen 매핑 + 운영 가드레일 | `*-changes.md` 3종 | `qa.md` |
 
-### 협업 흐름 (`feature-delivery` 안에서)
+### 협업 흐름 (옛 `feature-delivery` 안에서 — 스킬은 2026-12 삭제, task-start → task-coordinate 가 대체)
 
 ```
 planner (단독)
@@ -49,15 +49,13 @@ api-builder                  app-builder
 
 ---
 
-## 스킬 8종 — 트리거 치트시트
+## 스킬 6종 — 트리거 치트시트
 
-### 오케스트레이터 / 사이클 진입 (3개)
+### 오케스트레이터 / 사이클 진입 (1개 — 시작·dev 는 task-start → task-coordinate)
 
 | skill | 사용자 발화 예시 | 실행 위치 |
 |---|---|---|
-| `issue-bootstrap` | "LIFE-15 시작", "워크트리 만들어줘", "LIFE-N 작업 환경" | 메인 레포 루트 |
 | `issue-design` | "디자인 가자", "storyboard 그리자", "screens 만들자", "Bean 화면 그려", "master로 merge" | 워크트리 |
-| `feature-delivery` | "LIFE-15 dev", "구현 가자", "이 일감 다시", "API만 다시", "경계면 검증 다시" | 워크트리 |
 
 ### 빌더·QA 패턴 (4개, 보통 빌더가 내부 호출)
 
@@ -118,7 +116,7 @@ planner가 `issues/LIFE-N/dev-plan.md`를 다음 5축으로 분해 (life-assista
 | 함정 | 무엇 / 대응 |
 |---|---|
 | **master 직접 수정** | `spec/design.pen` / `screens.md`을 일감 작업 중 직접 수정 X. sandbox에서 작업 → designing-done에서 frame name 키로 merge-back |
-| **워크트리 루트 혼동** | `feature-delivery`·`issue-design`을 메인 레포 루트에서 실행 X. 워크트리(`.claude/worktrees/LIFE-N`)에서 새 claude 세션 |
+| **워크트리 루트 혼동** | `issue-design`을 메인 레포 루트에서 실행 X. 워크트리(`.claude/worktrees/LIFE-N`)에서 새 claude 세션 |
 | **`cd`만으로 워크트리 이동** | cwd·CLAUDE.md·permission이 안 따라옴. iTerm 새 탭 + 새 claude 세션이 정답 |
 | **batch_design 후 7-step verbalize 생략** | "머리로 OK"는 spec 패턴 위배 거의 확정. 매 batch 후 짧게라도 적기 |
 | **storyboard 등장 안 하는 화면** | 동선 고립. 모든 화면은 storyboard 시나리오 1+ 등장 + entry path 명시 |
@@ -219,3 +217,4 @@ issues/LIFE-N/analysis.md →   ↓
 | 2026-06-07 | 하네스 풀 리셋 → life-assistant 구조 차용 | 폐기: agents 3종(api/client/qa-engineer), skill 1종(home-coffing-dev). 신규: agents 5종(planner / api-builder / app-builder / types-keeper / qa), skills 8종(issue-bootstrap / issue-design / feature-delivery / entity-module / app-screen / dto-sync / boundary-qa / code-health). CLAUDE.md 운영 모델 재작성 | 운영 모델 전환: 일감 메타가 brain ticket → life-assistant 앱 DB(LIFE-N), brain은 분석만, 코드 레포가 디자인+dev+qa 산출물 master. life-assistant 레포에서 검증된 5-팀/8-스킬 구조 그대로 차용 (스택 거의 동일). |
 | 2026-06-12 | 분석 산출물 위치를 본 레포로 | CLAUDE.md / README.md / .claude/README.md / planner / issue-bootstrap / issue-design / feature-delivery의 analysis 경로 | brain workspace 프로젝트 폴더 해체 — 분석도 `issues/LIFE-N/analysis.md`(본 레포), service 정의는 `~/brain/wiki/pages/home-coffing.md`. `issue-think`는 유저 스코프 skill로 어느 세션에서든 가용. |
 | 2026-10-30 | paddock 0.3.0 적용 | CLAUDE.md → `@AGENTS.md` 렌더본, `.claude/skills/*` → `.agents/skills/*`(심링크), AGENTS.md·`.agents/`·`.codex/`·`.githooks/`·`scripts/task-*`·`docs/adr/` 신설. issue-bootstrap·feature-delivery 대체됨 표시. 이 변경 이력·운영 모델은 CLAUDE.md 에서 이 문서로 이관 | 독립 리뷰·사용자 게이트가 있는 task 흐름 도입, 작업 산출물은 `../home-coffing-specs/` 로. 설계 기록: `.paddock/design.md` |
+| 2026-12-15 | 일감 트래커 corral 전환 · 대체 스킬 삭제 (HC-6) | task-start D3·`.paddock/design.md`·본 문서·README·issue-design·code-health. issue-bootstrap·feature-delivery 삭제 | 일감 원천이 life-assistant 앱 DB(LIFE-N) → corral 로컬 스페이스(HC-N). 두 스킬은 2026-10-30 부터 task-start·task-coordinate 가 대체 |

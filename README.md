@@ -28,7 +28,7 @@ docs/
   deploy-runbook.md       배포 절차
 .claude/
   agents/                 planner, api-builder, app-builder, types-keeper, qa
-  skills/                 issue-bootstrap, issue-design, feature-delivery, ...
+  skills/                 task-start, task-coordinate, issue-design, ... (원본 .agents/skills)
   worktrees/LIFE-N        일감 워크트리 (issue/LIFE-N 브랜치)
   README.md               하네스 매뉴얼·치트시트
 ```
@@ -80,17 +80,15 @@ pnpm test                 # apps/api Jest 단위
 ```
 1.  raw 입력
         ↓                                       [세션: 어디서든 — 유저 스코프 skill]
-2.  `issue-create`
-        → life-assistant API POST /tasks
-        → LIFE-N 발급
+2.  corral `issue_create` (home-coffing 스페이스)
+        → HC-N 발급
 
 3.  `issue-think` (선택)                         [세션: 어디서든 — 유저 스코프 skill]
         → issues/LIFE-N/analysis.md
         (JTBD·기능 정의·안 함·열린 질문 — 자유 markdown)
 
-4.  본 레포 `issue-bootstrap`                    [세션: 메인 레포 루트]
-        → git worktree add .claude/worktrees/LIFE-N -b issue/LIFE-N
-        → iTerm 새 탭에서 claude 세션 자동 기동
+4.  본 레포 `task-start`                         [세션: 메인 레포 루트]
+        → 작업 브랜치·worktree·코디네이터 세션 기동 (AGENTS.md 작업 플로우)
 
 5.  본 레포 `issue-design` (UI 변경 있을 때만)   [세션: 워크트리]
         → spec/{design.pen, screens.md}에서 영향 frame을 sandbox로 fork
@@ -98,23 +96,17 @@ pnpm test                 # apps/api Jest 단위
         → designing-done 시 frame name 키로 master sync + spec/pens/ archive
         ※ Pencil MCP 필수, design-system.md 톤 앵커
 
-6.  본 레포 `feature-delivery`                   [세션: 워크트리]
-        → planner: 앱 DB + analysis + screens.md + event-taxonomy + docs/operations 읽고
-                   issues/LIFE-N/dev-plan.md 작성 (5축: api/app/types/events/infra)
-        → TeamCreate: api-builder + app-builder + types-keeper + qa
-        → types-keeper 잠금 → api/app 병렬 빌드 → qa 점진 검증
-        → 산출물: issues/LIFE-N/{api,app,types}-changes.md + qa.md
-
-7.  사용자 확인 → commit → push → PR
+6.  `task-coordinate`                            [세션: 코디네이터]
+        → 분석 → 판정 기준 → 구현 → 독립 리뷰 → 판정 → PR (게이트 ⓪①②)
+        → 산출물: ../home-coffing-specs/<일감>-<슬러그>/
 ```
 
 ### Skill 빠른 참조
 
 | skill | 트리거 자연어 | 실행 위치 |
 |---|---|---|
-| `issue-bootstrap` | "LIFE-15 시작 / 워크트리 만들어줘" | 메인 레포 루트 |
+| `task-start` | "HC-6 시작 / 작업 시작" | 메인 레포 루트 |
 | `issue-design` | "디자인 가자 / storyboard 그리자 / 화면 그려" | 워크트리 |
-| `feature-delivery` | "LIFE-15 dev / 구현 가자" | 워크트리 |
 | `code-health` | "코드 점검 / 리팩터 후보 / 테스트 보강" | 메인 또는 워크트리 |
 | `entity-module` / `app-screen` / `dto-sync` / `boundary-qa` | (빌더·QA가 내부 호출) | 워크트리 |
 
