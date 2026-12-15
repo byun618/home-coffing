@@ -11,10 +11,10 @@
 
 - **작업 산출물은 별도 레포 `<본체>/../home-coffing-specs/` 에 둔다** — 본체 checkout 옆 폴더(본체 기준 경로). 브랜치는 하나, worktree 를 만들지 않는다.
   이 코드 레포에는 공개해도 되는 것만 둔다 — 원자료·작업 문서를 커밋하지 않는다
-- 작업 하나 = `<본체>/../home-coffing-specs/LIFE-NNN-<슬러그>/` 폴더. 단계 산출물은 번호 파일 (00-analysis.md, 01-criteria.md, …)
+- 작업 하나 = `<본체>/../home-coffing-specs/HC-NNN-<슬러그>/` 폴더. 단계 산출물은 번호 파일 (00-analysis.md, 01-criteria.md, …)
 - **쓰기와 커밋** — 본체·코디·워커·리뷰어 모두 그 폴더에 **절대경로로 직접** 쓴다(worktree 안 상대경로 금지).
-  커밋은 그 일감의 코디(00-start 는 시작한 세션 — 본체)만, 게이트 시점에, **자기 폴더만** 한다:
-  `git -C <본체>/../home-coffing-specs add -- LIFE-NNN-<슬러그>/ && git -C <본체>/../home-coffing-specs commit -m "…" -- LIFE-NNN-<슬러그>/ && git -C <본체>/../home-coffing-specs push` (경로는 절대경로로).
+  커밋은 그 일감의 코디(00-start 는 시작한 세션 — 본체)만, 게이트 시점에, **자기 폴더만** 한다. 시작 세션이 전달 뒤 쓰는 `delivery.md` 도 코디가 커밋한다:
+  `git -C <본체>/../home-coffing-specs add -- HC-NNN-<슬러그>/ && git -C <본체>/../home-coffing-specs commit -m "…" -- HC-NNN-<슬러그>/ && git -C <본체>/../home-coffing-specs push` (경로는 절대경로로).
   여러 일감이 한 working copy 를 같이 쓰므로 남의 폴더를 add 하지 않고, `index.lock` 이면 잠시 뒤 다시 한다. 워커·리뷰어는 커밋하지 않는다.
   루트 공용 파일(00-project.md 등)은 바꾼 세션(본체 또는 그 일감의 코디)이 그 파일만 지정해 커밋한다
 - `<본체>/../home-coffing-specs/` 파일이 진실의 원천. 세션 간 조율은 파일로 한다 — 세션 컨텍스트는 휘발됨
@@ -29,18 +29,19 @@
 스킬은 **능력 이름**으로만 말하고 명령은 .agents/harness/ 의 도구별 매핑에 있다 —
 어느 매핑을 열지는 .agents/harness/capabilities.md 의 「매핑 선택」 한 곳에서 정한다.
 
-| 단계 | 누가 | 산출물 (`<본체>/../home-coffing-specs/LIFE-NNN-<슬러그>/`) | 절차 |
+| 단계 | 누가 | 산출물 (`<본체>/../home-coffing-specs/HC-NNN-<슬러그>/`) | 절차 |
 | --- | --- | --- | --- |
 | 0 시작 — 작업 브랜치·worktree·코디 기동 | 본체 | 00-start.md | task-start |
 | 1 분석 — 일감 스냅샷·외부 서치 대조 | 코디 | 00-analysis.md | task-coordinate §1 |
 | 2 판정 기준 — 구현 전에 박는다 | 코디 | 01-criteria.md | §2 |
 | 3 킥오프 → **게이트 ⓪** | 코디 | 02-kickoff.md | §3 |
-| 4 구현 — 단독 워커, 설계 단계 없음(경쟁은 옵션) | 워커 | 구현 브랜치 `LIFE-NNN-<슬러그>-<구현 도구>` | §4 |
+| 4 구현 — 단독 워커, 설계 단계 없음(경쟁은 옵션) | 워커 | 구현 브랜치 `HC-NNN-<슬러그>-<구현 도구>` | §4 |
 | 5 코드 리뷰 — 별도 세션, 재리뷰도 새 세션 | 리뷰어 | raw/review/, reviews.md | §5 |
-| 6 판정 → **게이트 ①** | 코디 | verdict.md | §6·§7 |
+| 6 판정 → 명세 확인 → **게이트 ①** | 코디·사용자 | verdict.md, spec-check.md | §6·§7 |
 | 7 사용자 확인 → **게이트 ②** = 기록·PR 생성·정리 | 코디 | devlog.md, learnings-proposal.md, adr-draft-*.md, handoff-main.md, pr.md | §8 |
+| 8 머지 뒤 마무리 — 머지(사용자 확인)·머지 뒤 확인·인계 항목·회고·완료·정리 | 본체 | close.md | task-close |
 
-- 스킬 파일: .agents/skills/task-start · task-coordinate (각 SKILL.md). 역할별 도구·모델·effort·리뷰어 구성의 값은 .agents/defaults.md, 규칙은 .agents/defaults.rules.md
+- 스킬 파일: .agents/skills/task-start · task-coordinate · task-close (각 SKILL.md). 역할별 도구·모델·effort·리뷰어 구성의 값은 .agents/defaults.md, 규칙은 .agents/defaults.rules.md, 도구별 가용성 확인 방법은 .agents/agent-tools.md
 - 판정 규칙(다수결 기각 금지·수렴 조건·수정 상한·테스트 계층·경량/전체 경로)은 task-coordinate §2·§3·§5·§6
 - **사용자 승인 게이트 3단 (자율 진행 금지 지점)**: ⓪ 킥오프(구현 워커 기동 전) ① 채택(작업 브랜치 머지 전)
   ② PR 생성(PR 을 열기 전). 게이트 사이는 자율 진행하되 게이트에서 멈추고 보고한다 — 보고할 내용은 task-coordinate 의 각 게이트 절.
@@ -50,7 +51,7 @@
 
 ## 브랜치 규약
 
-- 작업 브랜치 `LIFE-NNN-<슬러그>` 는 main 에서 분기, 작업 하나의 수명만 갖는다 —
+- 작업 브랜치 `HC-NNN-<슬러그>` 는 main 에서 분기, 작업 하나의 수명만 갖는다 —
   PR 을 열면 로컬은 정리하고 원격만 남긴다. 머지 후 원격도 삭제 (단명 원칙 유지)
 - **main 반영은 PR 머지로만** — main 직접 push 금지. PR 은 merge commit 으로 머지한다
   (squash·rebase 머지면 `scripts/task-finish.sh` 가 작업 브랜치를 자동 정리하지 않고 멈춘다)
@@ -74,7 +75,7 @@
 
 - 영속 산출물: `<본체>/../home-coffing-specs/` 파일 (진실의 원천)
 - 제어 채널: 『감독 워커 기동』·『완료 감지』·『질의응답』. 완료는 워커의 종료 보고로만 본다 (파일·화면·프로세스 종료가 아니다).
-  명령과 보장 수준은 선택한 매핑(.agents/harness/<도구>.md) — 능력이 공백인 도구에서는 그 판정 칸이 공백이다. 절차는 task-coordinate §4
+  명령과 보장 수준은 선택한 매핑(.agents/harness/<도구>/) — 능력이 공백인 도구에서는 그 판정 칸이 공백이다. 절차는 task-coordinate §4
 
 ## 어디를 고치나 (증상 → 파일)
 
@@ -93,8 +94,10 @@
 | --- | --- |
 | 리뷰 품질·형식이 도구마다 흔들린다 | .agents/agents/reviewer.md |
 | 도구가 바뀌면 절차 문서를 다시 쓰게 된다 | .agents/harness/capabilities.md (능력 이름·보장 어휘) |
-| 명령·플래그가 실제와 다르거나 빠져 있다 | .agents/harness/ 의 설치한 매핑 (<도구>.md) |
+| 명령·플래그가 실제와 다르거나 빠져 있다 | .agents/harness/ 의 설치한 매핑 (<도구>/) |
 | 역할별 도구·모델·리뷰어 구성이 흔들린다 | .agents/defaults.md (값) · .agents/defaults.rules.md (규칙) |
+| 머지 뒤 확인·배포·마이그레이션 순서가 흔들린다 | .agents/skills/task-close/SKILL.md 3단계 (D16) |
+| 리뷰어를 쓸 수 있는지 판단을 못 한다·첫 화면에서 막힌다 | .agents/agent-tools.md (도구별 카탈로그·사용량·첫 사용 화면) |
 | 무엇을 만들어야 하는지가 흔들린다 | 해당 작업의 01-criteria.md |
 
 ## 원본 관리

@@ -1,6 +1,6 @@
 # paddock 설계 — home-coffing
 
-- paddock: 0.3.0 · 판정: 기존 · 날짜: 2026-10-30
+- paddock: 0.12.1 · 판정: 기존 · 날짜: 2026-10-30 (sync 2026-12-16)
 - 모듈: l1 l2 specs-repo · harness: corral
 
 ## 분석
@@ -17,7 +17,7 @@
 | 사용자 실행 경로 | API: Docker 이미지(맥미니) · App: EAS `preview` 안드로이드 APK 사이드로드 / 개발은 실기기 Expo(dev client) | eas.json, docs/operations.md |
 | 런타임 자원 | homelab-infra 의 호스트 MySQL(스키마 `home_coffing`) 공유, 루트 `.env`(로컬 dev), 운영 시크릿은 homelab-infra | docs/operations.md, .env.example(키만) |
 | 외부 의존 | Amplitude, FCM, EAS, Cloudflare Tunnel, corral(일감, 로컬), Pencil MCP(디자인) | README, operations.md |
-| 브랜치 관례 | 현재 `issue/LIFE-N`(하네스), 과거 `ticket/NNN` · PR merge commit | git branch, git log |
+| 브랜치 관례 | 현재 `HC-NNN-<슬러그>`(2026-12~), 그 전 `LIFE-NNN-<슬러그>`·`issue/LIFE-N`, 더 전 `ticket/NNN` · PR merge commit | git branch, git log |
 | 일감 트래커 | corral 로컬 스페이스 home-coffing (`HC-N`) — corral MCP `issue_by_key`/`issue_transition` (2026-12 전환, 그 전은 life-assistant 앱 DB `LIFE-N`) | corral space_list·status_list |
 | 에이전트 도구 | Claude Code(CLAUDE.md·.claude/), codex·grok 설치됨 | command -v |
 | 터미널 제어 | corral·tmux 설치됨 | command -v |
@@ -31,7 +31,7 @@
 | l2 / harness | corral | 설치됨, 형제 레포 `*-specs` 관례 존재 |
 | bundle / l3 | 끔 | 근거 없음 |
 | PADDOCK_SKIP | `.claude/agents` | 기존 5종이 서브에이전트 정의(planner 등) |
-| ISSUE_PREFIX | LIFE | 트래커 |
+| ISSUE_PREFIX | HC | corral home-coffing 스페이스 접두 (2026-12 LIFE → HC) |
 | WORKTREE_DIR | .claude/worktrees | 기존 관례, 이미 gitignore |
 | BASE_BRANCH | main | origin/HEAD |
 | SPECS_ROOT | `<본체>/../home-coffing-specs` | 권장형 |
@@ -48,7 +48,7 @@
 
 ### D3
 일감은 corral 로컬 스페이스 home-coffing 의 `HC-N` — corral MCP `issue_by_key("HC-N")`(없으면 `corral work …` CLI)로 읽는다(`openBlockers` 확인). 상태는 `할 일`·`진행 중`·`완료` 셋.
-전이는 `issue_transition({ key, toStatusLabel | toCategoryKey, resolution })` — corral 이 뒤로 가는 전이를 막지 않으므로 현재 상태를 먼저 읽는다. 시작 `진행 중`(이미 진행 중이면 전이 없음) → PR 머지 뒤 `완료`.
+전이는 `issue_transition({ key, toStatusLabel | toCategoryKey, resolution })` — corral 이 뒤로 가는 전이를 막지 않으므로 현재 상태를 먼저 읽는다. 시작 `진행 중`(이미 진행 중이면 전이 없음) → 머지 뒤 task-close 가 `완료`.
 고정 문구의 `분석 중`·`디자인 중`·`개발 중`·`검증 중` 은 `진행 중` 으로 읽는다. 일감 번호는 corral `issue_create` 가 발급한다.
 
 ### D5
@@ -85,6 +85,13 @@ grok(`grok-search` 스킬) — Expo·MikroORM·NestJS 등 버전 민감 동작�
 ### D15
 `pnpm dev` 후 안드로이드 실기기 dev client 로 해당 화면 확인(API 는 로컬 3001).
 
+### D16
+머지 뒤 단계(task-close 3단계) — 근거 `docs/deploy-runbook.md`. API 이미지 경로 머지 = 운영 배포(자동, 되돌릴 수 없음): `gh run list --workflow deploy-api.yml` 런 성공 → homelab `docker logs home-coffing-api` 기동 로그.
+스키마 변경은 사람이 실행(백업 머지 전 → dump-sql → 승인 → 적용), 인프라 변경은 Tunnel 점검, `apps/app` 만이면 배포 없음(APK 는 지시 때만), 그 밖은 단계 없음. 롤백은 이전 이미지 태그.
+
+### D17
+없음 — 아래 절차 전부. 별도 출고 방식이 없고 main 머지가 곧 API 배포.
+
 ## 역할 기본값
 
 값·근거는 `.agents/defaults.md`(사용자 답 그대로). 본체 Sonnet high · 코디 Opus high · 구현 Opus medium · 경쟁 상대 Codex gpt-6-astra high(카탈로그에 있을 때만) · 리뷰 ① Codex gpt-6-astra xhigh(없으면 자동 전환) · ② Claude Sonnet high · ③ Grok(grok-search 기본값). advisor 는 Claude 행 없음.
@@ -117,6 +124,7 @@ grok(`grok-search` 스킬) — Expo·MikroORM·NestJS 등 버전 민감 동작�
 | 날짜 | 변경 | 대상 | 사유 |
 | --- | --- | --- | --- |
 | 2026-10-30 | 최초 적용 | 전체 | — |
+| 2026-12-16 | sync 0.3.0 → 0.12.1 · ISSUE_PREFIX LIFE → HC (HC-7) | 고정 자산 갱신 13 · 만듦 16(task-close·agent-tools·harness/corral/ 등) · 지움 1(harness/corral.md) · 새 슬롯 D16·D17 · D3 완료 주체를 task-close 로 | 일감 원천이 corral(HC) 로 바뀌어 브랜치·폴더·스크립트 접두를 맞춤. 재감사: 레포 안 `issues/LIFE-N/` 산출물 경로는 그대로, LIFE-11 의 learnings-proposal·adr-draft 는 다음 task-close 회고에서 |
 
 ## 남은 확인
 

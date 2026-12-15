@@ -1,11 +1,11 @@
-PADDOCK_VERSION=0.3.0
+PADDOCK_VERSION=0.12.1
 PADDOCK_MODULES="l1 l2 specs-repo"
 PADDOCK_HARNESS=corral
 PADDOCK_SKIP=".claude/agents"
 PROJECT_NAME=home-coffing
 WORKTREE_DIR=.claude/worktrees
 BASE_BRANCH=main
-ISSUE_PREFIX=LIFE
+ISSUE_PREFIX=HC
 SPECS_ROOT="<본체>/../home-coffing-specs"
 BUNDLE_PREFIX=feature/
 MAX_FIX_ROUNDS=3
