@@ -4,7 +4,7 @@
 
 ## 컨텍스트
 
-- 일감 메타·상태 source of truth: **life-assistant 앱 DB** (`LIFE-N`)
+- 일감 메타·상태 source of truth: **corral 로컬 스페이스** home-coffing (`HC-N`, 2026-12~. 그 전 일감은 life-assistant 앱 DB `LIFE-N`)
 - 분석 산출물 source of truth: **본 레포** `issues/LIFE-N/analysis.md` (issue-think — 유저 스코프 skill, 2026-06-12~)
 - 디자인·dev·qa 산출물 source of truth: **본 레포** (`spec/` master + `issues/LIFE-N/` sandbox)
 
@@ -28,7 +28,7 @@ docs/
   deploy-runbook.md       배포 절차
 .claude/
   agents/                 planner, api-builder, app-builder, types-keeper, qa
-  skills/                 issue-bootstrap, issue-design, feature-delivery, ...
+  skills/                 task-start, task-coordinate, issue-design, ... (원본 .agents/skills)
   worktrees/LIFE-N        일감 워크트리 (issue/LIFE-N 브랜치)
   README.md               하네스 매뉴얼·치트시트
 ```
@@ -58,39 +58,37 @@ pnpm test                 # apps/api Jest 단위
 ### 3-축 운영 모델 (2026-06-07~)
 
 ```
-┌─ life-assistant 앱 DB ┐  ┌─ brain ──────────────────┐  ┌─ 본 레포 ────────────────┐
+┌─ corral 로컬 스페이스 ┐  ┌─ brain ──────────────────┐  ┌─ 본 레포 ────────────────┐
 │ 일감 메타·상태         │  │ 분석만                    │  │ 디자인 + dev + qa         │
-│ LIFE-N                │  │ tickets/LIFE-N/           │  │ spec/ (master)            │
+│ HC-N                  │  │ tickets/LIFE-N/           │  │ spec/ (master)            │
 │ title / status        │  │   analysis.md             │  │ issues/LIFE-N/ (sandbox)  │
-│ project=home-coffing  │  │ service/ / discovery/     │  │ docs/operations.md        │
+│ space=home-coffing    │  │ service/ / discovery/     │  │ docs/operations.md        │
 └───────────────────────┘  └───────────────────────────┘  └───────────────────────────┘
         ▲                          │                                ▲
         │                          └────── read-only 참조 ──────────┘
-        │ (POST /tasks)
+        │ (issue_create)
         │
-   raw 입력 → brain `issue-create` → LIFE-N 발급
+   raw 입력 → corral `issue_create` → HC-N 발급
 ```
 
 ### 일감 ID
 
-`LIFE-N` (N = life-assistant 앱 DB 글로벌 sequentialId). 예: `LIFE-15`. 패딩 X. 본 레포는 임의 부여 금지 — 발급은 brain `issue-create`(앱 API POST)만.
+`HC-N` (N = corral home-coffing 스페이스 안 순번). 예: `HC-6`. 패딩 X. 본 레포는 임의 부여 금지 — 발급은 corral `issue_create` 만. 2026-12 이전 일감은 `LIFE-N`(life-assistant 앱 DB) 그대로 남는다.
 
 ### 워크플로우 (한 일감의 일생)
 
 ```
 1.  raw 입력
         ↓                                       [세션: 어디서든 — 유저 스코프 skill]
-2.  `issue-create`
-        → life-assistant API POST /tasks
-        → LIFE-N 발급
+2.  corral `issue_create` (home-coffing 스페이스)
+        → HC-N 발급
 
 3.  `issue-think` (선택)                         [세션: 어디서든 — 유저 스코프 skill]
         → issues/LIFE-N/analysis.md
         (JTBD·기능 정의·안 함·열린 질문 — 자유 markdown)
 
-4.  본 레포 `issue-bootstrap`                    [세션: 메인 레포 루트]
-        → git worktree add .claude/worktrees/LIFE-N -b issue/LIFE-N
-        → iTerm 새 탭에서 claude 세션 자동 기동
+4.  본 레포 `task-start`                         [세션: 메인 레포 루트]
+        → 작업 브랜치·worktree·코디네이터 세션 기동 (AGENTS.md 작업 플로우)
 
 5.  본 레포 `issue-design` (UI 변경 있을 때만)   [세션: 워크트리]
         → spec/{design.pen, screens.md}에서 영향 frame을 sandbox로 fork
@@ -98,23 +96,17 @@ pnpm test                 # apps/api Jest 단위
         → designing-done 시 frame name 키로 master sync + spec/pens/ archive
         ※ Pencil MCP 필수, design-system.md 톤 앵커
 
-6.  본 레포 `feature-delivery`                   [세션: 워크트리]
-        → planner: 앱 DB + analysis + screens.md + event-taxonomy + docs/operations 읽고
-                   issues/LIFE-N/dev-plan.md 작성 (5축: api/app/types/events/infra)
-        → TeamCreate: api-builder + app-builder + types-keeper + qa
-        → types-keeper 잠금 → api/app 병렬 빌드 → qa 점진 검증
-        → 산출물: issues/LIFE-N/{api,app,types}-changes.md + qa.md
-
-7.  사용자 확인 → commit → push → PR
+6.  `task-coordinate`                            [세션: 코디네이터]
+        → 분석 → 판정 기준 → 구현 → 독립 리뷰 → 판정 → PR (게이트 ⓪①②)
+        → 산출물: ../home-coffing-specs/<일감>-<슬러그>/
 ```
 
 ### Skill 빠른 참조
 
 | skill | 트리거 자연어 | 실행 위치 |
 |---|---|---|
-| `issue-bootstrap` | "LIFE-15 시작 / 워크트리 만들어줘" | 메인 레포 루트 |
+| `task-start` | "HC-6 시작 / 작업 시작" | 메인 레포 루트 |
 | `issue-design` | "디자인 가자 / storyboard 그리자 / 화면 그려" | 워크트리 |
-| `feature-delivery` | "LIFE-15 dev / 구현 가자" | 워크트리 |
 | `code-health` | "코드 점검 / 리팩터 후보 / 테스트 보강" | 메인 또는 워크트리 |
 | `entity-module` / `app-screen` / `dto-sync` / `boundary-qa` | (빌더·QA가 내부 호출) | 워크트리 |
 
@@ -124,7 +116,7 @@ pnpm test                 # apps/api Jest 단위
 
 | 산출물 | 위치 |
 |---|---|
-| 일감 메타 (title/status/priority/...) | life-assistant 앱 DB |
+| 일감 메타 (title/status/priority/...) | corral 로컬 스페이스 |
 | 분석 (JTBD·결론·안 함·열린 질문) | `issues/LIFE-N/analysis.md` |
 | 서비스 정의 (mission/problem/target) | `~/brain/wiki/pages/home-coffing.md` (living canonical) |
 | 디자인 master | `spec/design.pen` + `spec/screens.md` |
@@ -146,10 +138,8 @@ pnpm test                 # apps/api Jest 단위
 
 ### 환경 dependency
 
-- `LIFE_ASSISTANT_API_URL` — life-assistant API (Tailscale homelab)
-- `LIFE_ASSISTANT_API_TOKEN` — JWT
+- corral MCP (`mcp__corral__*`) 또는 `corral work` CLI — 일감 메타·상태 (corral 앱이나 `corral serve` 실행 필요)
 - Pencil MCP — `issue-design` 전용
-- 미설정·실패 시 brain `issue-create`는 `~/brain/.inbox/{timestamp}.md`에 raw fallback
 
 ### 더 보기
 

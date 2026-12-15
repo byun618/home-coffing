@@ -1,6 +1,6 @@
 ---
 name: issue-design
-description: "home-coffing 일감(LIFE-N) 디자인 산출물 작성 — `spec/design.pen` + `spec/screens.md` (master) / `issues/LIFE-N/design.pen` + `screens.md` (delta sandbox). user flow storyboard 본축 + 모든 인터랙션을 state frame으로. 매 batch_design 후 7-step verbalize 필수. designing-done 시 frame name 키로 master sync. 트리거: '디자인 들어가자', 'storyboard 그리자', 'screens 만들자', 'mockup 작업', 'master로 merge', '~ 화면 그려'. Pencil MCP 필수. 사고·기능 정의는 brain의 issue-think로, dev는 feature-delivery로."
+description: "home-coffing 일감(LIFE-N) 디자인 산출물 작성 — `spec/design.pen` + `spec/screens.md` (master) / `issues/LIFE-N/design.pen` + `screens.md` (delta sandbox). user flow storyboard 본축 + 모든 인터랙션을 state frame으로. 매 batch_design 후 7-step verbalize 필수. designing-done 시 frame name 키로 master sync. 트리거: '디자인 들어가자', 'storyboard 그리자', 'screens 만들자', 'mockup 작업', 'master로 merge', '~ 화면 그려'. Pencil MCP 필수. 사고·기능 정의는 brain의 issue-think로, dev는 task-start → task-coordinate로."
 ---
 
 # issue-design — Spec-Driven Design
@@ -9,7 +9,7 @@ home-coffing 일감(LIFE-N)의 디자인 산출물(design.pen·screens.md)을 *s
 
 ## 실행 위치
 
-**워크트리 안에서 실행** — `issue-bootstrap`이 만든 `.claude/worktrees/LIFE-N/`. 메인 레포 루트에서 실행 X (master 변경이 issue 브랜치에 격리되지 않음).
+**워크트리 안에서 실행** — `task-start`가 만든 `.claude/worktrees/` 아래 작업 worktree. 메인 레포 루트에서 실행 X (master 변경이 issue 브랜치에 격리되지 않음).
 
 ## 의존성
 
@@ -28,7 +28,7 @@ master 직접 수정 X. designing-done 시 sandbox → master sync.
 
 ## Pre-flight (그리기 *전* 반드시)
 
-1. **앱 DB Task read** — LIFE-N의 카테고리·관계·peer 일감 (life-assistant API `GET /tasks/by-seq/{n}`)
+1. **일감 read** — HC-N의 종류·관계·peer 일감 (corral MCP `issue_by_key("HC-N")`, 없으면 `corral work` CLI)
 2. **analysis.md read** (있으면) — `issues/LIFE-N/analysis.md`의 결정·기능 정의·안 함·열린 질문
 3. **peer 일감 산출물 read** — 같은 영역 LIFE-N의 결정·범위 (`issues/LIFE-{N-1,N-2,...}/screens.md`)
 4. **design-system 카탈로그 read** — `spec/design-system.md` + `spec/design-system.pen` 톤·컴포넌트
@@ -192,7 +192,7 @@ master frame을 in-place 수정·삭제할 때 *어떤 frame 바뀌었는지 시
 - 일감 mockup archive — `spec/pens/LIFE-N-design.pen` 백업
 
 ### 4. 종료
-designing-done 후 *자동 다음 단계 X*. 사용자가 자연어로 `feature-delivery` (dev → qa) 호출.
+designing-done 후 *자동 다음 단계 X*. 사용자가 `task-start` → `task-coordinate` 로 dev 진행.
 
 ## 안 하는 것
 
@@ -214,6 +214,6 @@ designing-done 후 *자동 다음 단계 X*. 사용자가 자연어로 `feature-
 
 - 사고·기능 정의 → brain의 `issue-think` (brain 세션)
 - raw 입력 → brain의 `issue-create` (brain 세션)
-- dev → `feature-delivery` (이 워크트리에서)
+- dev → `task-start` → `task-coordinate`
 
 skill 간 자동 호출 X. 모든 전환은 사용자 명시 호출.

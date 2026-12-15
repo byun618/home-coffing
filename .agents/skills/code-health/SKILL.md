@@ -1,15 +1,15 @@
 ---
 name: code-health
-description: "home-coffing 코드 전반의 정기 유지보수 — 리팩토링 후보 발굴, 테스트 커버리지 점검·보강, 죽은 코드/중복 제거. 트리거: '코드 점검', '리팩토링 점검', '전반 리팩터', '테스트 커버리지 점검', '테스트 보강', 'code-health', '유지보수 작업', '리팩터 후보 찾아줘', 'apps/api 정리', 'apps/app 컴포넌트 정리', '다시 점검', '저번 점검 이어서'. 단일 파일 즉시 수정·일감 기반 기능 구현(feature-delivery)은 트리거 X."
+description: "home-coffing 코드 전반의 정기 유지보수 — 리팩토링 후보 발굴, 테스트 커버리지 점검·보강, 죽은 코드/중복 제거. 트리거: '코드 점검', '리팩토링 점검', '전반 리팩터', '테스트 커버리지 점검', '테스트 보강', 'code-health', '유지보수 작업', '리팩터 후보 찾아줘', 'apps/api 정리', 'apps/app 컴포넌트 정리', '다시 점검', '저번 점검 이어서'. 단일 파일 즉시 수정·일감 기반 기능 구현(task-start → task-coordinate)은 트리거 X."
 ---
 
 # code-health — 정기 유지보수 스킬
 
-home-coffing 코드 전반에 걸친 리팩토링·테스트 보강 작업. **일감 기반 feature-delivery와 분리**된 정기 점검용.
+home-coffing 코드 전반에 걸친 리팩토링·테스트 보강 작업. **일감 기반 task 흐름(task-start → task-coordinate)과 분리**된 정기 점검용.
 
 ## 왜 별도 스킬인가
 
-- feature-delivery는 일감 + API↔App 경계 변경 전제 → 팀 5명, types-keeper 잠금, qa 경계 비교가 의미 있음
+- 일감 task 흐름은 분석·판정 기준·독립 리뷰·게이트 전제 → 정기 점검에는 과함
 - 유지보수 작업은 경계면이 안 움직이고 survey → prioritize → execute 패턴 → 팀 동원 시 헛작업
 - 따라서 **메인 세션이 직접 진행** + 필요 시 general-purpose subagent로 survey 병렬화
 
@@ -115,7 +115,7 @@ pnpm --filter @home-coffing/app exec tsc --noEmit
 ## 트리거 금지
 
 - 단일 파일 즉시 수정 (`"X 함수 이름 바꿔줘"`) — 직접 Edit
-- 일감 기반 기능 구현 → `feature-delivery`
+- 일감 기반 기능 구현 → `task-start` → `task-coordinate`
 - 단순 typo·import 정리
 - 코드 리뷰 (스타일·리뷰 코멘트) → `review` 스킬
 - 변경 diff 점검 → `simplify` 스킬 (변경된 코드 한정)

@@ -16,9 +16,9 @@
 | CI | `.github/workflows/deploy-api.yml` — main push(API 이미지 경로)·workflow_dispatch, self-hosted(맥미니) api 타입체크 → docker build → homelab-infra compose up (LIFE-11) | 파일 |
 | 사용자 실행 경로 | API: Docker 이미지(맥미니) · App: EAS `preview` 안드로이드 APK 사이드로드 / 개발은 실기기 Expo(dev client) | eas.json, docs/operations.md |
 | 런타임 자원 | homelab-infra 의 호스트 MySQL(스키마 `home_coffing`) 공유, 루트 `.env`(로컬 dev), 운영 시크릿은 homelab-infra | docs/operations.md, .env.example(키만) |
-| 외부 의존 | Amplitude, FCM, EAS, Cloudflare Tunnel, life-assistant API(일감), Pencil MCP(디자인) | README, operations.md |
+| 외부 의존 | Amplitude, FCM, EAS, Cloudflare Tunnel, corral(일감, 로컬), Pencil MCP(디자인) | README, operations.md |
 | 브랜치 관례 | 현재 `issue/LIFE-N`(하네스), 과거 `ticket/NNN` · PR merge commit | git branch, git log |
-| 일감 트래커 | life-assistant 앱 DB (`LIFE-N`) — MCP `issue_by_seq`/`issue_transition` | CLAUDE.md, MCP status_list |
+| 일감 트래커 | corral 로컬 스페이스 home-coffing (`HC-N`) — corral MCP `issue_by_key`/`issue_transition` (2026-12 전환, 그 전은 life-assistant 앱 DB `LIFE-N`) | corral space_list·status_list |
 | 에이전트 도구 | Claude Code(CLAUDE.md·.claude/), codex·grok 설치됨 | command -v |
 | 터미널 제어 | corral·tmux 설치됨 | command -v |
 | git 훅 | `core.hooksPath=<레포>/.git/hooks`(절대경로, sample 뿐 = 사실상 없음) · husky 없음 · gitleaks 있음 | git config |
@@ -47,8 +47,9 @@
 서비스 정의는 `~/brain/wiki/pages/home-coffing.md`, 디자인·기능 master 는 `spec/`(`spec/CLAUDE.md`), 운영 지식·금지 항목은 `docs/operations.md`, 배포는 `docs/deploy-runbook.md`.
 
 ### D3
-일감은 life-assistant 앱 DB 의 `LIFE-N` — MCP `issue_by_seq`(seq=N)로 읽는다(`links` 의 미해소 blocker 확인). 전이는 `issue_transition`(라벨 지정, forward-only):
-시작 `개발 중` → 게이트 ① 뒤 `검증 중` → PR 머지 뒤 `완료`. (`분석 중`·`디자인 중` 은 issue-think·issue-design 몫.) LIFE-N 을 이 레포가 발급하지 않는다 — 발급은 `issue-create`.
+일감은 corral 로컬 스페이스 home-coffing 의 `HC-N` — corral MCP `issue_by_key("HC-N")`(없으면 `corral work …` CLI)로 읽는다(`openBlockers` 확인). 상태는 `할 일`·`진행 중`·`완료` 셋.
+전이는 `issue_transition({ key, toStatusLabel | toCategoryKey, resolution })` — corral 이 뒤로 가는 전이를 막지 않으므로 현재 상태를 먼저 읽는다. 시작 `진행 중`(이미 진행 중이면 전이 없음) → PR 머지 뒤 `완료`.
+고정 문구의 `분석 중`·`디자인 중`·`개발 중`·`검증 중` 은 `진행 중` 으로 읽는다. 일감 번호는 corral `issue_create` 가 발급한다.
 
 ### D5
 API: 변경 브랜치를 `🚀 Deploy API` 와 같은 Dockerfile(`docker build --build-arg APP=api .`)로 빌드해 컨테이너로 띄우고 실제 엔드포인트를 호출 1회. 운영 배포는 사용자만 — API 이미지 경로가 바뀐 PR 의 main 머지가 곧 배포(push 자동 실행)이므로 그 머지와 수동 재배포(workflow_dispatch)도 사용자 몫.
@@ -104,7 +105,7 @@ grok(`grok-search` 스킬) — Expo·MikroORM·NestJS 등 버전 민감 동작�
 | CLAUDE.md 「하네스」 표·트리거·워크트리 | `.claude/README.md` 에 이미 동일 내용 — 워크트리·브랜치는 고정 브랜치 규약으로 대체 | 버림-중복(.claude/README.md 「스킬 8종」) |
 | CLAUDE.md 「변경 이력」 표 | `.claude/README.md` 끝 「변경 이력」 절로 원문 이관 + 이번 적용 한 줄 | 옮김 |
 | `.claude/skills/*` 8종 | `.agents/skills/*` (git mv) → `.claude/skills` 심링크 | 옮김 |
-| ↳ issue-bootstrap · feature-delivery | task-start · task-coordinate 가 대체 | description·본문에 「대체됨」 표시, 삭제는 사용자 확인 대기 |
+| ↳ issue-bootstrap · feature-delivery | task-start · task-coordinate 가 대체 | 삭제 (2026-12, HC-6) |
 | ↳ issue-design · entity-module · app-screen · dto-sync · boundary-qa · code-health | 프로젝트 특화 | 그대로 |
 | `.claude/agents/*` 5종 | — | 그대로 (PADDOCK_SKIP) |
 | `.claude/README.md`·`settings.local.json`·`spec/CLAUDE.md` | — | 그대로 (위 이관분만 추가) |
