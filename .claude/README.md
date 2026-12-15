@@ -10,7 +10,7 @@ home-coffing 코드 레포의 Claude Code 자동화 구성. 5 agents + 6 skills�
 
 | 이름 | 역할 | 입력 | 출력 |
 |---|---|---|---|
-| `planner` | 일감 분해. 앱 DB 메타 + analysis + screens.md + spec 앵커 cross-ref → 5축 작업 분해 | LIFE-N + analysis.md + screens.md(있으면) | `issues/LIFE-N/dev-plan.md` |
+| `planner` | 일감 분해. corral 일감 메타 + analysis + screens.md + spec 앵커 cross-ref → 5축 작업 분해 | HC-N + analysis.md + screens.md(있으면) | `issues/LIFE-N/dev-plan.md` |
 | `types-keeper` | `@home-coffing/shared-types` 게이트키퍼. 양쪽 빌더 시작 전 DTO 잠금 | plan의 `### shared-types` | shared-types/src/** + `types-changes.md` |
 | `api-builder` | NestJS 모듈(`controller/service/module + dto.ts`) 구현. entity는 `common/entities/` | plan의 `### api` | apps/api/** + `api-changes.md` |
 | `app-builder` | Expo 화면·hook·이벤트 발화. design-system.md 톤 앵커 | plan의 `### app` + `### events` | apps/app/** + `app-changes.md` |

@@ -4,7 +4,7 @@
 
 ## 컨텍스트
 
-- 일감 메타·상태 source of truth: **life-assistant 앱 DB** (`LIFE-N`)
+- 일감 메타·상태 source of truth: **corral 로컬 스페이스** home-coffing (`HC-N`, 2026-12~. 그 전 일감은 life-assistant 앱 DB `LIFE-N`)
 - 분석 산출물 source of truth: **본 레포** `issues/LIFE-N/analysis.md` (issue-think — 유저 스코프 skill, 2026-06-12~)
 - 디자인·dev·qa 산출물 source of truth: **본 레포** (`spec/` master + `issues/LIFE-N/` sandbox)
 
@@ -58,22 +58,22 @@ pnpm test                 # apps/api Jest 단위
 ### 3-축 운영 모델 (2026-06-07~)
 
 ```
-┌─ life-assistant 앱 DB ┐  ┌─ brain ──────────────────┐  ┌─ 본 레포 ────────────────┐
+┌─ corral 로컬 스페이스 ┐  ┌─ brain ──────────────────┐  ┌─ 본 레포 ────────────────┐
 │ 일감 메타·상태         │  │ 분석만                    │  │ 디자인 + dev + qa         │
-│ LIFE-N                │  │ tickets/LIFE-N/           │  │ spec/ (master)            │
+│ HC-N                  │  │ tickets/LIFE-N/           │  │ spec/ (master)            │
 │ title / status        │  │   analysis.md             │  │ issues/LIFE-N/ (sandbox)  │
-│ project=home-coffing  │  │ service/ / discovery/     │  │ docs/operations.md        │
+│ space=home-coffing    │  │ service/ / discovery/     │  │ docs/operations.md        │
 └───────────────────────┘  └───────────────────────────┘  └───────────────────────────┘
         ▲                          │                                ▲
         │                          └────── read-only 참조 ──────────┘
-        │ (POST /tasks)
+        │ (issue_create)
         │
-   raw 입력 → brain `issue-create` → LIFE-N 발급
+   raw 입력 → corral `issue_create` → HC-N 발급
 ```
 
 ### 일감 ID
 
-`LIFE-N` (N = life-assistant 앱 DB 글로벌 sequentialId). 예: `LIFE-15`. 패딩 X. 본 레포는 임의 부여 금지 — 발급은 brain `issue-create`(앱 API POST)만.
+`HC-N` (N = corral home-coffing 스페이스 안 순번). 예: `HC-6`. 패딩 X. 본 레포는 임의 부여 금지 — 발급은 corral `issue_create` 만. 2026-12 이전 일감은 `LIFE-N`(life-assistant 앱 DB) 그대로 남는다.
 
 ### 워크플로우 (한 일감의 일생)
 
@@ -116,7 +116,7 @@ pnpm test                 # apps/api Jest 단위
 
 | 산출물 | 위치 |
 |---|---|
-| 일감 메타 (title/status/priority/...) | life-assistant 앱 DB |
+| 일감 메타 (title/status/priority/...) | corral 로컬 스페이스 |
 | 분석 (JTBD·결론·안 함·열린 질문) | `issues/LIFE-N/analysis.md` |
 | 서비스 정의 (mission/problem/target) | `~/brain/wiki/pages/home-coffing.md` (living canonical) |
 | 디자인 master | `spec/design.pen` + `spec/screens.md` |
@@ -138,10 +138,8 @@ pnpm test                 # apps/api Jest 단위
 
 ### 환경 dependency
 
-- `LIFE_ASSISTANT_API_URL` — life-assistant API (Tailscale homelab)
-- `LIFE_ASSISTANT_API_TOKEN` — JWT
+- corral MCP (`mcp__corral__*`) 또는 `corral work` CLI — 일감 메타·상태 (corral 앱이나 `corral serve` 실행 필요)
 - Pencil MCP — `issue-design` 전용
-- 미설정·실패 시 brain `issue-create`는 `~/brain/.inbox/{timestamp}.md`에 raw fallback
 
 ### 더 보기
 
