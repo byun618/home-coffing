@@ -28,7 +28,7 @@ master 직접 수정 X. designing-done 시 sandbox → master sync.
 
 ## Pre-flight (그리기 *전* 반드시)
 
-1. **앱 DB Task read** — LIFE-N의 카테고리·관계·peer 일감 (life-assistant API `GET /tasks/by-seq/{n}`)
+1. **일감 read** — HC-N의 종류·관계·peer 일감 (corral MCP `issue_by_key("HC-N")`, 없으면 `corral work` CLI)
 2. **analysis.md read** (있으면) — `issues/LIFE-N/analysis.md`의 결정·기능 정의·안 함·열린 질문
 3. **peer 일감 산출물 read** — 같은 영역 LIFE-N의 결정·범위 (`issues/LIFE-{N-1,N-2,...}/screens.md`)
 4. **design-system 카탈로그 read** — `spec/design-system.md` + `spec/design-system.pen` 톤·컴포넌트

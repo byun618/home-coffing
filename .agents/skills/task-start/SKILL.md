@@ -34,9 +34,10 @@ description: >-
 
 1. **일감·환경 확인**: 일감을 읽는다 — 방법은 아래 D3.
 <!-- paddock:design D3 -->
-   일감 트래커 = life-assistant 앱 DB 의 `LIFE-N`(N = 글로벌 sequentialId, 패딩 없음). MCP `issue_by_seq`(seq=N)로 본문·메타를 읽고,
-   `links` 에 미해소 blocker(relation=is_blocked_by 이고 상대 status 카테고리가 done 이 아님)가 있으면 보고하고 멈춘다.
-   분석 문서가 있으면 `issues/LIFE-N/analysis.md`(issue-think 산출물)도 읽는다. LIFE-N 은 이 레포가 발급하지 않는다 — 발급은 `issue-create`.
+   일감 트래커 = corral 로컬 스페이스 home-coffing 의 `HC-N`(N = 스페이스 안 순번, 패딩 없음). corral MCP `issue_by_key("HC-N")`(MCP 가 안 보이면 `corral work …` CLI)로
+   본문·메타·현재 상태를 읽고, `openBlockers` 에 미해소 blocker 가 있으면 보고하고 멈춘다. corral 앱이나 `corral serve` 가 떠 있어야 한다.
+   목록은 `issue_list` 로 보며 `spaceKey`(`space_list` 의 home-coffing 키)가 필수다. 종류는 epic·checkpoint·task·bug 뿐이다.
+   분석 문서가 있으면 `issues/LIFE-N/analysis.md`(과거 일감의 산출물)도 읽는다. 일감 번호는 이 레포가 정하지 않는다 — corral `issue_create` 가 발급한다.
 <!-- /paddock:design -->
    `git status`·`git worktree list`로 본체 main와 기존 작업을 확인하고, 선택한 코디네이터 도구가 실제로
    실행 가능한지 확인한 뒤 **하네스 매핑을 고르고 그 매핑의 『전제 점검』을 실행한다**.
@@ -81,8 +82,10 @@ description: >-
    포커스 전환을 쓴다(매핑에 따라 헤드리스에서는 미지원).
 5. **상태 전이**: 트래커 상태를 forward-only 로 전이한다(트래커가 있으면) — 방법은 D3.
 <!-- paddock:design D3 -->
-   MCP `issue_transition` 으로 라벨을 지정해 전이한다(서버가 forward-only 보장). 상태 라벨: `할 일` → `분석 중` → `디자인 중` → `개발 중` → `검증 중` → `완료`.
-   시작 = `개발 중`. 게이트 ① 채택 뒤 코디가 `검증 중`, PR 머지 뒤 본체가 `완료`. `분석 중`·`디자인 중` 은 issue-think·issue-design 몫이라 여기서 쓰지 않는다.
+   corral MCP `issue_transition({ key: "HC-N", toStatusLabel | toCategoryKey, resolution })` 으로 전이한다. 상태는 `할 일` → `진행 중` → `완료` 셋뿐이다.
+   corral 은 뒤로 가는 전이를 막지 않는다 — 전이 전에 `issue_by_key` 로 현재 상태를 읽고, 앞으로 가는 전이만 보낸다.
+   시작 = `진행 중`(`할 일` 일 때만 전이, 이미 `진행 중` 이면 전이하지 않는다). 이 문서·task-coordinate 의 `분석 중`·`디자인 중`·`개발 중`·`검증 중` 은 모두 `진행 중` 으로 읽고 전이하지 않는다.
+   PR 머지 뒤 본체가 `완료`(`resolution: "completed"`, 이미 `완료` 면 생략).
 <!-- /paddock:design -->
    시작 세션이 전이를 요청한다. 코디네이터가 먼저 전진했다면 이미 전진했다는 응답(같은 상태·뒤로 가는 전이)을 존중한다.
 6. **준비 확인 후 킥오프 주입**:

@@ -129,7 +129,7 @@ planner가 `issues/LIFE-N/dev-plan.md`를 다음 5축으로 분해 (life-assista
 | **admin only를 disabled로** | admin only 액션은 member에게 **비노출** (disabled 아님) |
 | **schema:update 무승인 실행** | 파괴적 변경은 사용자 승인 필수. dump-sql로 미리 검토 |
 | **docs/operations.md 위반** | 즉시 차단, 사용자 보고. 우회 X |
-| **임의 LIFE-N 발급** | brain `issue-create`(life-assistant API POST)만. 코드 레포는 절대 X |
+| **임의 일감 번호 발급** | corral `issue_create`(home-coffing 스페이스, `HC-N`)만. 번호를 손으로 붙이지 X |
 
 ---
 
@@ -151,8 +151,7 @@ git branch -d issue/LIFE-N        # 또는 -D (강제)
 
 | 변수/도구 | 용도 | 없으면 |
 |---|---|---|
-| `LIFE_ASSISTANT_API_URL` | life-assistant API base | 앱 DB 메타 read skip, analysis만 의존 |
-| `LIFE_ASSISTANT_API_TOKEN` | JWT | 동일 |
+| corral MCP (`mcp__corral__*`) 또는 `corral work` CLI | 일감 메타 read·상태 전이 (corral 앱이나 `corral serve` 실행 필요) | 일감 메타 read 불가 — 보고하고 멈춤 |
 | Pencil MCP | `issue-design` 전용 | `issue-design` 동작 불가 |
 | Amplitude wrapper | 이벤트 발화 | dev/qa에서 이벤트 매핑 X (운영 깨짐) |
 
